@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'arrêt de travail — IJ maladie · TMK Performances</title>
+<style>
+  :root{--prune:#8C1E70;--prune-dark:#5E1349;--prune-light:#F4E6EE;
+    --gris:#3C3C3C;--accent:#C77BAA;--gris-moyen:#8A7A85;--trame:#E8DCE5;--fond:#FAF6F8;--blanc:#fff;
+    --bleu-bg:#E7EEF7;--bleu-bd:#B9CCE4;--rose-bg:#F7E6EF;--rose-bd:#E3B7D0;
+    --jaune-bg:#FBF3DE;--jaune-bd:#E7CF94;--vert-bg:#E7F1E4;--vert-bd:#B9D3AE;--rouge:#B23A48;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--fond);color:var(--gris);line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
+  .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:2px}
+  .head h1{font-size:1.8rem;color:var(--prune-dark);margin:0;font-weight:800}
+  .head .date{font-size:1rem;color:var(--gris-moyen);font-weight:600}
+  .sub{color:var(--gris-moyen);font-size:.95rem;margin:0 0 6px}
+  .badge{display:inline-flex;align-items:center;gap:.5em;margin:8px 0 20px;background:var(--blanc);border:1px solid var(--trame);border-radius:20px;padding:5px 13px;font-size:.8rem;color:var(--gris-moyen)}
+  .badge .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .badge.live .dot{background:#2F9E6B}
+  .box{border-radius:12px;padding:16px 20px;margin-bottom:16px;text-align:center;border:1px solid}
+  .box.formula{background:var(--bleu-bg);border-color:var(--bleu-bd)}
+  .box.plafond{background:var(--rose-bg);border-color:var(--rose-bd)}
+  .box.ij{background:var(--jaune-bg);border-color:var(--jaune-bd)}
+  .box .l1{font-size:1.02rem;font-weight:600}
+  .box .l2{font-size:.9rem;color:var(--gris-moyen);margin-top:6px}
+  .box b{color:var(--prune-dark)}
+  .num{color:var(--rouge);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+  .frac .n{border-bottom:1.5px solid var(--gris);padding:0 6px 2px}
+  .frac .d{padding:2px 6px 0}
+  /* timeline */
+  .tl-title{font-weight:700;color:var(--prune-dark);margin:24px 0 30px 2px;font-size:1rem}
+  .timeline{position:relative;margin:64px 10px 60px;height:2px;background:var(--gris-moyen)}
+  .timeline::after{content:"";position:absolute;right:-2px;top:-6px;border-left:12px solid var(--gris-moyen);border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .tl-pt{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;background:var(--prune);border-radius:2px}
+  .tl-franchise{position:absolute;top:-1px;height:4px;background:repeating-linear-gradient(90deg,var(--rouge) 0 5px,transparent 5px 9px);border-radius:2px}
+  .tl-lab{position:absolute;transform:translateX(-50%);background:var(--blanc);border:1px solid var(--trame);border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:600;text-align:center;width:150px;line-height:1.3;box-shadow:0 1px 3px rgba(94,19,73,.08)}
+  .tl-lab.top{bottom:26px} .tl-lab.bot{top:26px}
+  .tl-lab.start{background:var(--vert-bg);border-color:var(--vert-bd)}
+  .tl-lab.franchise{background:var(--jaune-bg);border-color:var(--jaune-bd)}
+  .tl-lab.end{background:var(--prune-light);border-color:var(--accent);color:var(--prune-dark);width:120px}
+  .foot{margin-top:34px;color:var(--gris-moyen);font-size:.8rem;line-height:1.5}
+  .foot code{background:#efe6ec;padding:1px 5px;border-radius:4px}
+  @media print{body{background:#fff}.badge{display:none}.wrap{padding:0}}
+  @media(max-width:600px){.tl-lab{width:110px;font-size:.72rem}.box .l1{font-size:.92rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>L'arrêt de travail</h1>
+    <span class="date" id="dateEffet"></span>
+  </div>
+  <p class="sub">Les indemnités journalières de la Sécurité sociale (arrêt maladie — vie privée).</p>
+  <div id="srcBadge" class="badge"><span class="dot"></span><span id="srcText">Chargement des valeurs…</span></div>
+
+  <div class="box formula">
+    <div class="l1">Salaire journalier de base (SJB) =
+      <span class="frac"><span class="n">Somme des 3 derniers salaires bruts précédant l'arrêt</span><span class="d" id="divCell">91,25</span></span>
+    </div>
+    <div class="l2">Où <span id="divNote">91,25</span> = 365 jours / 4 trimestres</div>
+  </div>
+
+  <div class="box plafond">
+    <div class="l1">Le salaire brut n'est retenu que dans la limite du plafond mensuel
+      (<b><span id="coefCell">1,40</span> × SMIC</b>), soit : <span class="num" id="plafondCell">…</span></div>
+  </div>
+
+  <div class="box ij">
+    <div class="l1">IJ = <b><span id="tauxCell">50 %</span></b> du gain journalier plafonné.
+      Les IJ ne peuvent pas dépasser <span class="num" id="maxCell">…</span> par jour.</div>
+  </div>
+
+  <div class="tl-title">Le versement dans le temps</div>
+  <div class="timeline">
+    <div class="tl-franchise" id="tlFranchise" style="left:0;width:16%"></div>
+    <div class="tl-pt" style="left:0"></div>
+    <div class="tl-pt" id="tlPtFin" style="left:16%"></div>
+    <div class="tl-lab top start" style="left:0;transform:none;text-align:left">Date de début de l'arrêt de travail</div>
+    <div class="tl-lab bot franchise" id="tlLabFranchise" style="left:16%">Franchise de 3 jours</div>
+    <div class="tl-lab top end" style="left:100%;transform:translateX(-100%)" id="tlEnd">3 ans maximum</div>
+  </div>
+
+  <div class="foot" id="footNote"></div>
+</div>
+
+<script>
+const SUPABASE_URL="https://ibkvyjlglwufxvzxnysa.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_xUfZHSOHf4TnBRRyzU_qJA_TcXIMSKX";
+const DEFAULTS={smic_mensuel:1867.02,ij_mal_taux:0.50,ij_mal_diviseur:91.25,ij_mal_coef_plafond:1.40,
+  ij_mal_plafond_salaire:2613.82,ij_mal_montant_max:42.97,ij_mal_carence:3,ij_mal_duree_max:360};
+let P=Object.assign({},DEFAULTS),DATE_EFFET=null;
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const numfr=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
+const pct=t=>(t*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+" %";
+const fmtDate=d=>{const[y,m,j]=d.split('-');return j+"/"+m+"/"+y;};
+const IJ_KEYS=["ij_mal_taux","ij_mal_diviseur","ij_mal_coef_plafond","ij_mal_plafond_salaire","ij_mal_montant_max","ij_mal_carence","ij_mal_duree_max"];
+const set=(id,v)=>document.getElementById(id).textContent=v;
+
+async function load(){
+  const txt=document.getElementById('srcText'),badge=document.getElementById('srcBadge');
+  try{
+    const url=SUPABASE_URL+"/rest/v1/parametres_prevoyance?select=cle,valeur,date_effet&apikey="+encodeURIComponent(SUPABASE_ANON_KEY);
+    const r=await fetch(url); if(!r.ok) throw 0;
+    (await r.json()).forEach(o=>{P[o.cle]=Number(o.valeur);
+      if(o.date_effet && IJ_KEYS.includes(o.cle) && (!DATE_EFFET||o.date_effet>DATE_EFFET)) DATE_EFFET=o.date_effet;});
+    badge.classList.add('live'); txt.textContent="Valeurs à jour depuis Supabase";
+  }catch(e){ txt.textContent="Valeurs par défaut — Supabase non connecté"; }
+  render();
+}
+
+function render(){
+  document.getElementById('dateEffet').textContent = DATE_EFFET ? "(au "+fmtDate(DATE_EFFET)+")" : "";
+  set('divCell',numfr(P.ij_mal_diviseur));
+  set('divNote',numfr(P.ij_mal_diviseur));
+  set('coefCell',P.ij_mal_coef_plafond.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}));
+  set('plafondCell',eur(P.ij_mal_plafond_salaire));
+  set('tauxCell',pct(P.ij_mal_taux));
+  set('maxCell',eur(P.ij_mal_montant_max));
+  const car=P.ij_mal_carence;
+  document.getElementById('tlLabFranchise').textContent="Franchise de "+car+" jour"+(car>1?"s":"")+" (IJ versées à partir du "+(car+1)+"e jour)";
+  document.getElementById('footNote').innerHTML=
+    "<b>Lecture.</b> Le SJB se calcule sur les 3 derniers salaires bruts (÷ "+numfr(P.ij_mal_diviseur)+
+    "), le salaire retenu étant plafonné à "+numfr(P.ij_mal_coef_plafond)+" × SMIC. L'IJ vaut "+pct(P.ij_mal_taux)+
+    " du gain journalier plafonné, sans dépasser "+eur(P.ij_mal_montant_max)+"/jour. "+
+    "Elle est versée après une franchise de "+car+" jour"+(car>1?"s":"")+", dans la limite de "+P.ij_mal_duree_max+
+    " jours indemnisables sur une période de 3 ans.<br>"+
+    "TMK Performances — Organisme de formation certifié Qualiopi. Valeurs issues de <code>parametres_prevoyance</code> (Supabase) ; ce document se met à jour automatiquement.";
+}
+load();
+</script>
+</body>
+</html>
