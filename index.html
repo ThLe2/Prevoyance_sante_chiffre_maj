@@ -45,6 +45,7 @@
   .foot code{background:#efe6ec;padding:1px 5px;border-radius:4px}
   @media print{body{background:#fff}.badge{display:none}.wrap{padding:0}}
   @media(max-width:600px){.tl-lab{width:110px;font-size:.72rem}.box .l1{font-size:.92rem}}
+  .de{font-size:.72em;color:var(--gris-moyen);font-weight:400;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -92,6 +93,8 @@ const SUPABASE_ANON_KEY="sb_publishable_xUfZHSOHf4TnBRRyzU_qJA_TcXIMSKX";
 const DEFAULTS={smic_mensuel:1867.02,ij_mal_taux:0.50,ij_mal_diviseur:91.25,ij_mal_coef_plafond:1.40,
   ij_mal_plafond_salaire:2613.82,ij_mal_montant_max:42.97,ij_mal_carence:3,ij_mal_duree_max:360};
 let P=Object.assign({},DEFAULTS),DATE_EFFET=null;
+const DE={};const AUJ=new Date().toLocaleDateString('sv-SE');
+const de=k=>DE[k]?' <small class="de">(depuis le '+fmtDate(DE[k])+')</small>':'';
 const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const numfr=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
 const pct=t=>(t*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+" %";
@@ -102,23 +105,23 @@ const set=(id,v)=>document.getElementById(id).textContent=v;
 async function load(){
   const txt=document.getElementById('srcText'),badge=document.getElementById('srcBadge');
   try{
-    const url=SUPABASE_URL+"/rest/v1/parametres_prevoyance?select=cle,valeur,date_effet&apikey="+encodeURIComponent(SUPABASE_ANON_KEY);
+    const url=SUPABASE_URL+"/rest/v1/parametres_prevoyance?select=cle,valeur,date_effet&date_effet=lte."+AUJ+"&order=date_effet.asc&apikey="+encodeURIComponent(SUPABASE_ANON_KEY);
     const r=await fetch(url); if(!r.ok) throw 0;
-    (await r.json()).forEach(o=>{P[o.cle]=Number(o.valeur);
+    (await r.json()).forEach(o=>{P[o.cle]=Number(o.valeur);DE[o.cle]=o.date_effet;
       if(o.date_effet && IJ_KEYS.includes(o.cle) && (!DATE_EFFET||o.date_effet>DATE_EFFET)) DATE_EFFET=o.date_effet;});
-    badge.classList.add('live'); txt.textContent="Valeurs à jour depuis Supabase";
+    badge.classList.add('live'); txt.textContent="Valeurs à jour, lues dans les paramètres du LMS";
   }catch(e){ txt.textContent="Valeurs par défaut — Supabase non connecté"; }
   render();
 }
 
 function render(){
-  document.getElementById('dateEffet').textContent = DATE_EFFET ? "(au "+fmtDate(DATE_EFFET)+")" : "";
+  document.getElementById('dateEffet').textContent = "— valeurs en vigueur au "+fmtDate(AUJ);
   set('divCell',numfr(P.ij_mal_diviseur));
   set('divNote',numfr(P.ij_mal_diviseur));
   set('coefCell',P.ij_mal_coef_plafond.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}));
-  set('plafondCell',eur(P.ij_mal_plafond_salaire));
-  set('tauxCell',pct(P.ij_mal_taux));
-  set('maxCell',eur(P.ij_mal_montant_max));
+  document.getElementById('plafondCell').innerHTML=eur(P.ij_mal_plafond_salaire)+de('ij_mal_plafond_salaire');
+  document.getElementById('tauxCell').innerHTML=pct(P.ij_mal_taux)+de('ij_mal_taux');
+  document.getElementById('maxCell').innerHTML=eur(P.ij_mal_montant_max)+de('ij_mal_montant_max');
   const car=P.ij_mal_carence;
   document.getElementById('tlLabFranchise').textContent="Franchise de "+car+" jour"+(car>1?"s":"")+" (IJ versées à partir du "+(car+1)+"e jour)";
   document.getElementById('footNote').innerHTML=
@@ -127,6 +130,7 @@ function render(){
     " du gain journalier plafonné, sans dépasser "+eur(P.ij_mal_montant_max)+"/jour. "+
     "Elle est versée après une franchise de "+car+" jour"+(car>1?"s":"")+", dans la limite de "+P.ij_mal_duree_max+
     " jours indemnisables sur une période de 3 ans.<br>"+
+    "<b>Dates d'effet.</b> Diviseur"+de('ij_mal_diviseur')+" · plafond"+de('ij_mal_plafond_salaire')+" · taux"+de('ij_mal_taux')+" · IJ maximale"+de('ij_mal_montant_max')+" · carence"+de('ij_mal_carence')+" · durée maximale"+de('ij_mal_duree_max')+".<br>"+
     "TMK Performances — Organisme de formation certifié Qualiopi. Valeurs issues de <code>parametres_prevoyance</code> (Supabase) ; ce document se met à jour automatiquement.";
 }
 load();
