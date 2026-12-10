@@ -67,6 +67,7 @@
   <div class="box plafond">
     <div class="l1">Le salaire brut n'est retenu que dans la limite du plafond mensuel
       (<b><span id="coefCell">1,40</span> × SMIC</b>), soit : <span class="num" id="plafondCell">…</span></div>
+    <div class="l2">Le SMIC retenu est celui <b>en vigueur le dernier jour du mois qui précède l'arrêt</b> : une hausse du SMIC ne s'applique qu'aux arrêts qui commencent à partir du 1<sup>er</sup> du mois suivant.<br>SMIC mensuel brut actuel : <span id="smicCell">…</span></div>
   </div>
 
   <div class="box ij">
@@ -120,6 +121,7 @@ function render(){
   set('divNote',numfr(P.ij_mal_diviseur));
   set('coefCell',P.ij_mal_coef_plafond.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}));
   document.getElementById('plafondCell').innerHTML=eur(P.ij_mal_plafond_salaire)+de('ij_mal_plafond_salaire');
+  document.getElementById('smicCell').innerHTML=P.smic_mensuel?eur(P.smic_mensuel)+de('smic_mensuel'):'—';
   document.getElementById('tauxCell').innerHTML=pct(P.ij_mal_taux)+de('ij_mal_taux');
   document.getElementById('maxCell').innerHTML=eur(P.ij_mal_montant_max)+de('ij_mal_montant_max');
   const car=P.ij_mal_carence;
